@@ -12,6 +12,7 @@ import {
   RiSearchLine,
 } from '@remixicon/react'
 import { Kbd } from '@/components/base/kbd/kbd'
+import { SegmentedTabs } from '@/components/application/segmented-tabs'
 import { ThemeIconButton } from '@/features/shared/components/theme-icon-button'
 import { cx } from '@/utils/cx'
 
@@ -83,6 +84,24 @@ export function AdminSidebar({
   recordCount,
   shortLinkCount,
 }: AdminSidebarProps) {
+  const mobileTabs = ADMIN_TABS.map((tab) => {
+    const count = getTabBadgeCount(tab.key, recordCount, shortLinkCount)
+
+    return {
+      value: tab.key,
+      label: (
+        <span className="inline-flex min-w-0 items-center justify-center gap-1.5">
+          <span className="truncate">{tab.label}</span>
+          {count !== null ? (
+            <span className="hidden text-caption-1-regular tabular-nums text-text-tertiary min-[390px]:inline">
+              {count}
+            </span>
+          ) : null}
+        </span>
+      ),
+    }
+  })
+
   return (
     <>
       {/* Desktop Sidebar */}
@@ -249,43 +268,15 @@ export function AdminSidebar({
         </div>
 
         {/* Fixed 4-column tab grid prevents diagonal-swipe horizontal wobble on touchscreens */}
-        <nav
-          aria-label="控制台分页"
-          className="grid grid-cols-4 gap-1 px-3 pb-2"
-        >
-          {ADMIN_TABS.map((tab) => {
-            const Icon = tab.icon
-            const active = activeTab === tab.key
-            const count = getTabBadgeCount(tab.key, recordCount, shortLinkCount)
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={(event) => {
-                  event.currentTarget.blur()
-                  onSelectTab(tab.key)
-                }}
-                aria-current={active ? 'page' : undefined}
-                className={cx(
-                  'inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 rounded-lg border px-1.5 whitespace-nowrap transition-colors duration-150 outline-none',
-                  active
-                    ? 'border-separator-border bg-background-secondary-default text-body-2-medium text-text-primary shadow-2xs'
-                    : 'border-transparent text-body-2-regular text-text-secondary active:bg-background-secondary-default/60',
-                )}
-              >
-                <Icon
-                  className={cx('size-3.5 shrink-0', active && 'text-accent-500')}
-                  aria-hidden
-                />
-                <span>{tab.label}</span>
-                {count !== null ? (
-                  <span className="hidden text-caption-1-regular tabular-nums text-text-tertiary min-[390px]:inline">
-                    {count}
-                  </span>
-                ) : null}
-              </button>
-            )
-          })}
+        <nav aria-label="控制台分页" className="px-3 pb-2">
+          <SegmentedTabs
+            size="base"
+            className="w-full"
+            listClassName="grid w-full grid-cols-4"
+            tabs={mobileTabs}
+            value={activeTab}
+            onValueChange={(next) => onSelectTab(next as AdminTabKey)}
+          />
         </nav>
       </header>
     </>

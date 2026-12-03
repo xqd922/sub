@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Badge } from '@cloudflare/kumo/components/badge'
 import { ClipboardText } from '@cloudflare/kumo/components/clipboard-text'
 import { LayerCard } from '@cloudflare/kumo/components/layer-card'
-import { Tabs } from '@cloudflare/kumo/components/tabs'
+import { SegmentedTabs } from '@/components/application/segmented-tabs'
 import {
   RiCheckLine,
   RiDownload2Line,
@@ -79,8 +79,7 @@ export function ConversionResultCard({
   return (
     <LayerCard className="w-full overflow-hidden">
       <LayerCard.Secondary className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5">
-        <Tabs
-          variant="segmented"
+        <SegmentedTabs
           size="sm"
           tabs={TARGET_TABS}
           value={target}

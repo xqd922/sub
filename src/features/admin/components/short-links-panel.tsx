@@ -7,7 +7,6 @@ import { Empty } from '@cloudflare/kumo/components/empty'
 import { InlineCopyText } from '@cloudflare/kumo/components/inline-copy-text'
 import { LayerCard } from '@cloudflare/kumo/components/layer-card'
 import { Table } from '@cloudflare/kumo/components/table'
-import { Tabs } from '@cloudflare/kumo/components/tabs'
 import { Tooltip } from '@cloudflare/kumo/components/tooltip'
 import {
   RiAddLine,
@@ -30,6 +29,7 @@ import { Input } from '@/components/base/input/input'
 import { AlertDialog, Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/base/modal/modal'
 import { SearchField } from '@/components/base/search-field/search-field'
 import { Select, SelectItem } from '@/components/base/select/select'
+import { SegmentedTabs } from '@/components/application/segmented-tabs'
 import { ShortLinkDetailDrawer } from '@/features/admin/components/short-link-detail-drawer'
 import { ShortLinkEditModal } from '@/features/admin/components/short-link-edit-modal'
 import { useAdminShortLinks } from '@/features/admin/hooks/use-admin-short-links'
@@ -316,8 +316,7 @@ export function ShortLinksPanel({ onUnauthorized }: ShortLinksPanelProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Tabs
-              variant="segmented"
+            <SegmentedTabs
               size="sm"
               tabs={STATUS_TABS}
               value={statusFilter}

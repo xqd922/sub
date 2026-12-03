@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from 'react'
 import { LayerCard } from '@cloudflare/kumo/components/layer-card'
-import { Tabs } from '@cloudflare/kumo/components/tabs'
+import { SegmentedTabs } from '@/components/application/segmented-tabs'
 import { Skeleton } from '@/components/base/skeleton/skeleton'
 import type { DailyStats, HourlyStats } from '@/shared/admin.types'
 import {
@@ -240,8 +240,7 @@ export function TrendChartCard({ daily, hourly, loading }: TrendChartCardProps) 
           </span>
         </div>
 
-        <Tabs
-          variant="segmented"
+        <SegmentedTabs
           size="sm"
           tabs={RANGE_TABS}
           value={range}

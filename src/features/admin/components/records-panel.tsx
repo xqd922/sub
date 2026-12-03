@@ -6,7 +6,6 @@ import { DropdownMenu } from '@cloudflare/kumo/components/dropdown'
 import { Empty } from '@cloudflare/kumo/components/empty'
 import { LayerCard } from '@cloudflare/kumo/components/layer-card'
 import { Table } from '@cloudflare/kumo/components/table'
-import { Tabs } from '@cloudflare/kumo/components/tabs'
 import { Tooltip } from '@cloudflare/kumo/components/tooltip'
 import {
   RiAddLine,
@@ -29,6 +28,7 @@ import { Input } from '@/components/base/input/input'
 import { AlertDialog, Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/base/modal/modal'
 import { SearchField } from '@/components/base/search-field/search-field'
 import { Select, SelectItem } from '@/components/base/select/select'
+import { SegmentedTabs } from '@/components/application/segmented-tabs'
 import { updateCachedShortLinks } from '@/features/admin/admin.cache'
 import { adminFetch, handleAdminFetchError, jsonBody } from '@/features/admin/admin.client'
 import { RecordDetailDrawer } from '@/features/admin/components/record-detail-drawer'
@@ -293,8 +293,7 @@ export function RecordsPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Tabs
-              variant="segmented"
+            <SegmentedTabs
               size="sm"
               tabs={STATUS_TABS}
               value={statusFilter}
