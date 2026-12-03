@@ -20,6 +20,8 @@ interface SideDrawerProps {
   headerExtra?: ReactNode
   footer?: ReactNode
   widthClassName?: string
+  placement?: 'start' | 'end'
+  dialogId?: string
   children: ReactNode
 }
 
@@ -31,6 +33,8 @@ export function SideDrawer({
   headerExtra,
   footer,
   widthClassName = 'max-w-[520px]',
+  placement = 'end',
+  dialogId,
   children,
 }: SideDrawerProps) {
   const direction = useDirection()
@@ -45,9 +49,10 @@ export function SideDrawer({
       isDismissable
       dir={direction}
       className={cx(
-        'group/drawer fixed inset-0 z-100 flex h-(--visual-viewport-height) justify-end',
+        'group/drawer fixed inset-0 z-100 flex h-(--visual-viewport-height)',
+        placement === 'start' ? 'justify-start' : 'justify-end',
         'bg-black/45 backdrop-blur-[2px]',
-        'transition-opacity duration-220 ease-out',
+        'transition-opacity duration-220 ease-out motion-reduce:transition-none',
         'data-[entering]:opacity-0 data-[exiting]:opacity-0',
       )}
     >
@@ -56,14 +61,18 @@ export function SideDrawer({
           'relative flex h-full w-full flex-col outline-none',
           widthClassName,
           'transform-gpu transition-transform duration-260 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          'ltr:data-[entering]:translate-x-full ltr:data-[exiting]:translate-x-full',
-          'rtl:data-[entering]:-translate-x-full rtl:data-[exiting]:-translate-x-full',
+          'motion-reduce:transition-none',
+          placement === 'start'
+            ? 'ltr:data-[entering]:-translate-x-full ltr:data-[exiting]:-translate-x-full rtl:data-[entering]:translate-x-full rtl:data-[exiting]:translate-x-full'
+            : 'ltr:data-[entering]:translate-x-full ltr:data-[exiting]:translate-x-full rtl:data-[entering]:-translate-x-full rtl:data-[exiting]:-translate-x-full',
         )}
       >
         <AriaDialog
+          id={dialogId}
           className={cx(
             'flex h-full min-h-0 flex-col overflow-clip outline-none',
-            'border-s border-separator-border bg-background-primary-default shadow-xl',
+            'border-separator-border bg-background-primary-default shadow-xl',
+            placement === 'start' ? 'border-e' : 'border-s',
           )}
         >
           <header className="flex shrink-0 items-start justify-between gap-3 border-b border-separator-border bg-background-secondary-default/65 px-5 py-4">
@@ -87,7 +96,7 @@ export function SideDrawer({
               size="sm"
               aria-label="关闭抽屉"
               onClick={onClose}
-              className="-me-1 shrink-0"
+              className={cx('-me-1 shrink-0', placement === 'start' && 'size-11')}
             />
           </header>
 

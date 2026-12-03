@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useId, useState } from 'react'
 import Link from 'next/link'
 import { Tooltip } from '@cloudflare/kumo/components/tooltip'
 import {
@@ -9,10 +10,12 @@ import {
   RiFileList3Line,
   RiLinkM,
   RiLogoutBoxRLine,
+  RiMenu2Line,
   RiSearchLine,
 } from '@remixicon/react'
 import { Kbd } from '@/components/base/kbd/kbd'
-import { SegmentedTabs } from '@/components/application/segmented-tabs'
+import { Button } from '@/components/base/buttons/button'
+import { SideDrawer } from '@/features/shared/components/side-drawer'
 import { ThemeIconButton } from '@/features/shared/components/theme-icon-button'
 import { cx } from '@/utils/cx'
 
@@ -84,23 +87,18 @@ export function AdminSidebar({
   recordCount,
   shortLinkCount,
 }: AdminSidebarProps) {
-  const mobileTabs = ADMIN_TABS.map((tab) => {
-    const count = getTabBadgeCount(tab.key, recordCount, shortLinkCount)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const mobileMenuId = useId()
 
-    return {
-      value: tab.key,
-      label: (
-        <span className="inline-flex min-w-0 items-center justify-center gap-1.5">
-          <span className="truncate">{tab.label}</span>
-          {count !== null ? (
-            <span className="hidden text-caption-1-regular tabular-nums text-text-tertiary min-[390px]:inline">
-              {count}
-            </span>
-          ) : null}
-        </span>
-      ),
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false)
     }
-  })
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [mobileMenuOpen])
 
   return (
     <>
@@ -223,62 +221,104 @@ export function AdminSidebar({
         </div>
       </aside>
 
-      {/* Mobile Fixed-Geometry Sticky Topbar (zero hover-tooltip / scroll-jitter on tap) */}
-      <header className="sticky top-0 z-30 flex transform-gpu flex-col border-b border-separator-border bg-background-primary-default/95 backdrop-blur-md lg:hidden">
-        <div className="flex h-12 items-center justify-between gap-2 px-3.5">
-          <Link
-            href="/"
-            className="flex min-w-0 items-center gap-2 text-body-semibold tracking-[-0.015em] text-text-primary"
-          >
+      <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-separator-border bg-background-primary-default/95 px-3 backdrop-blur-md lg:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <Button
+            variant="ghost"
+            iconOnly
+            leadingIcon={RiMenu2Line}
+            aria-label="打开导航菜单"
+            aria-haspopup="dialog"
+            aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? mobileMenuId : undefined}
+            onClick={() => setMobileMenuOpen(true)}
+            className="size-11 rounded-xl"
+          />
+          <span className="flex min-w-0 items-center gap-2 text-body-semibold text-text-primary">
             <span
               aria-hidden
               className="size-2 shrink-0 rounded-full bg-brand-cloudflare shadow-[0_0_8px_var(--color-brand-cloudflare)]"
             />
             <span className="truncate">SubConvert</span>
-            <span className="text-caption-1-regular text-text-tertiary">/</span>
-            <span className="truncate text-caption-1-medium text-text-secondary">Console</span>
-          </Link>
+          </span>
+        </div>
+        <Button
+          variant="ghost"
+          iconOnly
+          leadingIcon={RiSearchLine}
+          onClick={onOpenCommandPalette}
+          aria-label="命令面板"
+          className="size-11 rounded-xl"
+        />
+      </header>
 
-          <div className="flex shrink-0 items-center gap-0.5">
-            <button
-              type="button"
-              onClick={onOpenCommandPalette}
-              aria-label="命令面板"
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors duration-150 active:bg-background-secondary-default"
-            >
-              <RiSearchLine className="size-4" aria-hidden />
-            </button>
+      <SideDrawer
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title="SubConvert"
+        subtitle="管理控制台"
+        placement="start"
+        dialogId={mobileMenuId}
+        widthClassName="w-5/6 max-w-80"
+        footer={
+          <>
             <Link
               href="/"
-              aria-label="返回首页"
-              className="inline-flex size-8 items-center justify-center rounded-lg text-text-secondary transition-colors duration-150 active:bg-background-secondary-default"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-body-2-medium text-text-secondary transition-colors hover:bg-background-secondary-hover outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               <RiArrowLeftLine className="size-4" aria-hidden />
+              转换首页
             </Link>
-            <ThemeIconButton disableTooltip />
-            <button
-              type="button"
-              onClick={onLogout}
-              aria-label="退出登录"
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-text-secondary transition-colors duration-150 active:bg-background-secondary-default"
-            >
-              <RiLogoutBoxRLine className="size-4" aria-hidden />
-            </button>
-          </div>
-        </div>
+            <div className="flex items-center gap-1">
+              <ThemeIconButton disableTooltip className="size-11" />
+              <Button
+                variant="ghost"
+                iconOnly
+                leadingIcon={RiLogoutBoxRLine}
+                aria-label="退出登录"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  onLogout()
+                }}
+                className="size-11 hover:text-text-error-primary"
+              />
+            </div>
+          </>
+        }
+      >
+        <nav aria-label="手机端后台导航" className="flex flex-col gap-2">
+          {ADMIN_TABS.map((tab) => {
+            const active = activeTab === tab.key
+            const count = getTabBadgeCount(tab.key, recordCount, shortLinkCount)
 
-        {/* Fixed 4-column tab grid prevents diagonal-swipe horizontal wobble on touchscreens */}
-        <nav aria-label="控制台分页" className="px-3 pb-2">
-          <SegmentedTabs
-            size="base"
-            className="w-full"
-            listClassName="grid w-full grid-cols-4"
-            tabs={mobileTabs}
-            value={activeTab}
-            onValueChange={(next) => onSelectTab(next as AdminTabKey)}
-          />
+            return (
+              <Button
+                key={tab.key}
+                leadingIcon={tab.icon}
+                variant={active ? 'secondary' : 'ghost'}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  onSelectTab(tab.key)
+                  setMobileMenuOpen(false)
+                }}
+                className={cx(
+                  'h-12 w-full justify-start gap-2 rounded-xl px-3 [&>span]:min-w-0 [&>span]:flex-1',
+                  active && 'border-accent-500/25 bg-accent-500/5',
+                )}
+              >
+                <span className="flex w-full items-center justify-between gap-3">
+                  <span>{tab.label}</span>
+                  {count !== null ? (
+                    <span className="rounded-md bg-background-secondary-default px-2 py-0.5 text-caption-1-medium tabular-nums text-text-secondary">
+                      {count}
+                    </span>
+                  ) : null}
+                </span>
+              </Button>
+            )
+          })}
         </nav>
-      </header>
+      </SideDrawer>
     </>
   )
 }
