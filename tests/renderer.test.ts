@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import yaml from 'js-yaml'
 import type { Proxy } from '@/modules/proxy/proxy.types'
 import { buildClashProxyGroups, renderClashConfig } from '@/modules/renderer/clash.renderer'
 import {
@@ -131,6 +132,18 @@ describe('client-detector', () => {
 })
 
 describe('clash.renderer', () => {
+  it('keeps the whitelisted Aliyun host outside fake-IP and TUN routing', () => {
+    const config = yaml.load(renderClashConfig([baseProxy])) as {
+      tun: { 'route-exclude-address': string[] }
+      dns: { 'fake-ip-filter': string[] }
+    }
+
+    expect(config.tun['route-exclude-address']).toContain('47.99.203.4/32')
+    expect(config.dns['fake-ip-filter']).toContain(
+      'amv-bp1b4i3whic8z49f100011542-36454.roboto.ads.aliyuncs.com',
+    )
+  })
+
   it('creates HK group only with 3+ HK nodes and adds Min to Manual independently of HK count', () => {
     const twoHk = buildClashProxyGroups([
       { ...baseProxy, name: '🇭🇰 Hong Kong 01 [0.2x]' },

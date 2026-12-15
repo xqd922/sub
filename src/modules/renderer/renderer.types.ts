@@ -70,6 +70,9 @@ export interface ClashConfig {
     'store-selected'?: boolean
     'store-fake-ip'?: boolean
   }
+  tun?: {
+    'route-exclude-address'?: string[]
+  }
   dns?: ClashDnsConfig
   proxies: Proxy[]
   'proxy-groups': ProxyGroup[]

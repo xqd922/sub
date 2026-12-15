@@ -19,6 +19,9 @@ export const CLASH_BASE_CONFIG: ClashConfig = {
     'store-selected': true,
     'store-fake-ip': true,
   },
+  tun: {
+    'route-exclude-address': ['47.99.203.4/32'],
+  },
   sniffer: {
     enable: true,
     'force-dns-mapping': true,
@@ -53,6 +56,7 @@ export const CLASH_BASE_CONFIG: ClashConfig = {
       'rule-set:tencent',
       'rule-set:geolocation-cn',
       '+.163.com',
+      'amv-bp1b4i3whic8z49f100011542-36454.roboto.ads.aliyuncs.com',
     ],
   },
   hosts: {
