@@ -144,6 +144,21 @@ describe('clash.renderer', () => {
     )
   })
 
+  it('routes JD payment domains DIRECT ahead of ads and cn rulesets and excludes fake-IP', () => {
+    const config = yaml.load(renderClashConfig([baseProxy])) as {
+      rules: string[]
+      dns: { 'fake-ip-filter': string[] }
+    }
+
+    const adsIndex = config.rules.indexOf('RULE-SET,ads,REJECT')
+    for (const domain of ['jd.com', 'jdpay.com', '360buy.com', '360buyimg.com', 'chinabank.com.cn']) {
+      const ruleIndex = config.rules.indexOf(`DOMAIN-SUFFIX,${domain},DIRECT`)
+      expect(ruleIndex).toBeGreaterThanOrEqual(0)
+      expect(ruleIndex).toBeLessThan(adsIndex)
+      expect(config.dns['fake-ip-filter']).toContain(`+.${domain}`)
+    }
+  })
+
   it('creates HK group only with 3+ HK nodes and adds Min to Manual independently of HK count', () => {
     const twoHk = buildClashProxyGroups([
       { ...baseProxy, name: '🇭🇰 Hong Kong 01 [0.2x]' },

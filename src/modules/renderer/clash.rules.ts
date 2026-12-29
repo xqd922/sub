@@ -57,6 +57,13 @@ export const CLASH_BASE_CONFIG: ClashConfig = {
       'rule-set:geolocation-cn',
       '+.163.com',
       'amv-bp1b4i3whic8z49f100011542-36454.roboto.ads.aliyuncs.com',
+      '+.jd.com',
+      '+.jd.hk',
+      '+.360buy.com',
+      '+.360buyimg.com',
+      '+.jdpay.com',
+      '+.jdcloud.com',
+      '+.chinabank.com.cn',
     ],
   },
   hosts: {
@@ -251,6 +258,15 @@ export const CLASH_BASE_CONFIG: ClashConfig = {
     'PROCESS-NAME,com.achievo.vipshop,DIRECT',
 
     'PROCESS-NAME,com.tencent.wetype,DIRECT',
+
+    // 京东与网银在线支付链路显式直连，并先于广告拦截与 cn 规则集匹配，避免支付/风控子域被 REJECT 或漏入代理
+    'DOMAIN-SUFFIX,jd.com,DIRECT',
+    'DOMAIN-SUFFIX,jd.hk,DIRECT',
+    'DOMAIN-SUFFIX,360buy.com,DIRECT',
+    'DOMAIN-SUFFIX,360buyimg.com,DIRECT',
+    'DOMAIN-SUFFIX,jdpay.com,DIRECT',
+    'DOMAIN-SUFFIX,jdcloud.com,DIRECT',
+    'DOMAIN-SUFFIX,chinabank.com.cn,DIRECT',
 
     'RULE-SET,tencent,DIRECT',
     'RULE-SET,ads,REJECT',
