@@ -71,6 +71,8 @@ export interface ClashConfig {
     'store-fake-ip'?: boolean
   }
   tun?: {
+    'inet6-address'?: string[]
+    'inet6-route-address'?: string[]
     'route-exclude-address'?: string[]
   }
   dns?: ClashDnsConfig

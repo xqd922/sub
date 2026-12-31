@@ -20,6 +20,8 @@ export const CLASH_BASE_CONFIG: ClashConfig = {
     'store-fake-ip': true,
   },
   tun: {
+    'inet6-address': ['fdfe:dcba:9876::1/126'],
+    'inet6-route-address': ['2000::/3'],
     'route-exclude-address': ['47.99.203.4/32'],
   },
   sniffer: {

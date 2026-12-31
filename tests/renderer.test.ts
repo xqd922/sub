@@ -134,11 +134,17 @@ describe('client-detector', () => {
 describe('clash.renderer', () => {
   it('keeps the whitelisted Aliyun host outside fake-IP and TUN routing', () => {
     const config = yaml.load(renderClashConfig([baseProxy])) as {
-      tun: { 'route-exclude-address': string[] }
+      tun: {
+        'route-exclude-address': string[]
+        'inet6-address': string[]
+        'inet6-route-address': string[]
+      }
       dns: { 'fake-ip-filter': string[] }
     }
 
     expect(config.tun['route-exclude-address']).toContain('47.99.203.4/32')
+    expect(config.tun['inet6-address']).toContain('fdfe:dcba:9876::1/126')
+    expect(config.tun['inet6-route-address']).toContain('2000::/3')
     expect(config.dns['fake-ip-filter']).toContain(
       'amv-bp1b4i3whic8z49f100011542-36454.roboto.ads.aliyuncs.com',
     )
